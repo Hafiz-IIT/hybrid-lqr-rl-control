@@ -1,1 +1,1 @@
-Research prototype combining an interpretable linear-control prior with a residual correction layer.
+Scalar simulation of linear feedback with a fixed bounded nonlinear residual; no LQR solution or trained RL policy is implemented.
