@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Hybrid LQR + Learned Residual Control"
+title: "Linear Feedback with Bounded Residual Control — Scalar Prototype"
 type: software
 authors:
   - family-names: "Ali"
