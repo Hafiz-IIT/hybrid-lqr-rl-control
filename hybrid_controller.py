@@ -16,20 +16,20 @@ class ControllerConfig:
 
     def __post_init__(self):
         values = (self.prior_gain, self.residual_gain, self.residual_limit, self.action_limit)
-        if not all(math.isfinite(v) for v in values):
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values) or not all(math.isfinite(v) for v in values):
             raise ValueError("controller parameters must be finite")
         if self.residual_limit < 0 or self.action_limit <= 0:
             raise ValueError("residual_limit must be non-negative and action_limit positive")
 
 
 def lqr_prior(state: float, gain: float = 0.9) -> float:
-    if not math.isfinite(state) or not math.isfinite(gain):
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (state, gain)) or not math.isfinite(state) or not math.isfinite(gain):
         raise ValueError("state and gain must be finite")
     return -gain * state
 
 
 def learned_residual(state: float, coefficient: float = 0.05, limit: float = 0.2) -> float:
-    if not all(math.isfinite(v) for v in (state, coefficient, limit)) or limit < 0:
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in (state, coefficient, limit)) or not all(math.isfinite(v) for v in (state, coefficient, limit)) or limit < 0:
         raise ValueError("finite inputs and non-negative limit required")
     raw = coefficient * state ** 3
     return max(-limit, min(limit, raw))
@@ -52,8 +52,11 @@ def simulate(
     disturbance: float = 0.0,
 ) -> dict[str, list[float]]:
     """Simulate x[t+1] = plant_a*x[t] + plant_b*u[t] + disturbance."""
-    if steps < 0 or not all(math.isfinite(v) for v in (initial_state, plant_a, plant_b, disturbance)):
-        raise ValueError("steps must be non-negative and plant parameters finite")
+    if isinstance(steps, bool) or not isinstance(steps, int) or steps < 0:
+        raise ValueError("steps must be a non-negative integer")
+    values = (initial_state, plant_a, plant_b, disturbance)
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values) or not all(math.isfinite(v) for v in values):
+        raise ValueError("plant parameters and initial state must be finite numbers")
     config = config or ControllerConfig()
     states, controls, costs = [initial_state], [], []
     for _ in range(steps):
