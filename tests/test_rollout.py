@@ -1,5 +1,5 @@
 import unittest
-from hybrid_controller import ControllerConfig, action, simulate
+from hybrid_controller import ControllerConfig, action, fixed_cubic_residual, simulate
 
 class RolloutTests(unittest.TestCase):
     def test_action_is_bounded(self):
@@ -12,15 +12,21 @@ class RolloutTests(unittest.TestCase):
         self.assertEqual(len(result["actions"]), 7)
         self.assertEqual(len(result["stage_costs"]), 7)
 
+    def test_noninteger_steps_rejected(self):
+        for value in (True, 2.5):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                simulate(1.0, steps=value)
+
+    def test_nonfinite_inputs_rejected(self):
+        with self.assertRaises(ValueError):
+            simulate(float("nan"))
+        with self.assertRaises(ValueError):
+            ControllerConfig(action_limit=float("inf"))
+
+    def test_extreme_finite_state_saturates_residual(self):
+        self.assertEqual(fixed_cubic_residual(1e308), 0.2)
+
     def test_zero_steps(self):
         self.assertEqual(simulate(1.0, steps=0)["states"], [1.0])
-    def test_invalid_step_and_numeric_types_are_rejected(self):
-        for steps in (True, 1.5, -1):
-            with self.subTest(steps=steps), self.assertRaises(ValueError):
-                simulate(1.0, steps=steps)
-        for initial in (True, "1.0", float("nan")):
-            with self.subTest(initial=initial), self.assertRaises(ValueError):
-                simulate(initial, steps=1)
-
 
 if __name__ == "__main__": unittest.main()

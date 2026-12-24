@@ -1,1 +1,1 @@
-Scalar simulation of linear feedback with a fixed bounded nonlinear residual; no LQR solution or trained RL policy is implemented.
+Scalar proportional-feedback baseline with a fixed cubic residual correction. The current artifact does not solve an LQR Riccati equation or train an RL policy.
