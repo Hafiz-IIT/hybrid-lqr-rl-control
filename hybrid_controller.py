@@ -67,12 +67,18 @@ def simulate(
     plant_b: float = 1.0,
     config: ControllerConfig | None = None,
     disturbance: float = 0.0,
+    q: float = 1.0,
+    r: float = 0.01,
 ) -> dict[str, list[float]]:
     """Simulate x[t+1] = plant_a*x[t] + plant_b*u[t] + disturbance."""
     initial_state = _finite("initial_state", initial_state)
     plant_a = _finite("plant_a", plant_a)
     plant_b = _finite("plant_b", plant_b)
     disturbance = _finite("disturbance", disturbance)
+    q = _finite("q", q)
+    r = _finite("r", r)
+    if q <= 0 or r <= 0:
+        raise ValueError("q and r must be positive")
     if isinstance(steps, bool) or not isinstance(steps, int) or steps < 0:
         raise ValueError("steps must be a non-negative integer")
     config = ControllerConfig() if config is None else config
@@ -83,7 +89,7 @@ def simulate(
         x = states[-1]
         u = action(x, config)
         controls.append(u)
-        cost = x * x + 0.01 * u * u
+        cost = q * x * x + r * u * u
         next_state = plant_a * x + plant_b * u + disturbance
         if not math.isfinite(cost) or not math.isfinite(next_state):
             raise OverflowError("simulation produced a non-finite state or cost")
