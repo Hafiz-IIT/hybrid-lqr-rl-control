@@ -1,1 +1,1 @@
-Scalar proportional-feedback baseline with a fixed cubic residual correction. The current artifact does not solve an LQR Riccati equation or train an RL policy.
+Scalar hybrid feedback controller with a fixed bounded cubic residual and an executable discrete-time scalar LQR comparator. Synthetic model only; no learned RL policy, hardware validation, or formal stability guarantee.
