@@ -111,7 +111,7 @@ def compare_hybrid_to_lqr(
     config = ControllerConfig() if config is None else config
     if not isinstance(config, ControllerConfig):
         raise TypeError("config must be a ControllerConfig")
-    hybrid = simulate(initial_state, steps, plant_a, plant_b, config, disturbance)
+    hybrid = simulate(initial_state, steps, plant_a, plant_b, config, disturbance, q, r)
     lqr = simulate_lqr(
         initial_state, steps=steps, plant_a=plant_a, plant_b=plant_b,
         q=q, r=r, action_limit=config.action_limit, disturbance=disturbance,
