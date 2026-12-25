@@ -41,3 +41,8 @@ The scalar Riccati solver, matched rollout comparison, and regression tests are
 implemented. No broad empirical claim or hardware validation is made. The
 next research step is a frozen multi-condition sweep with uncertainty analysis
 and an independently specified plant family.
+
+
+## Frozen matched-condition sweep
+
+`run_lqr_sweep.py` evaluates the fixed cubic-residual controller against the scalar LQR baseline across a deterministic grid of plant coefficients, initial states, constant disturbances, and quadratic cost weights. It records all matched conditions, failures, per-condition costs, terminal errors, peak states, saturation fractions, and paired cost differences. CI executes the sweep and archives the JSON output. The grid-point win rate is descriptive, not a population estimate. The LQR rollout applies the same actuator saturation but is not the constrained-optimal solution. No learned policy or formal stability guarantee is claimed.
