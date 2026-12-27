@@ -22,7 +22,9 @@ class ScalarLQRTests(unittest.TestCase):
             self.assertEqual(set(result[policy]), {
                 "cumulative_cost", "terminal_absolute_error",
                 "peak_absolute_state", "saturation_fraction",
+                "common_lqr_cost_q1_r0_1",
             })
+            self.assertGreaterEqual(result[policy]["common_lqr_cost_q1_r0_1"], 0.0)
         self.assertLess(result["lqr"]["cumulative_cost"], result["hybrid"]["cumulative_cost"])
 
     def test_uncontrollable_unstable_plant_does_not_fake_a_solution(self):
