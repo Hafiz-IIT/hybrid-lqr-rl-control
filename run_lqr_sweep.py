@@ -60,6 +60,9 @@ def run_sweep(grid=DEFAULT_GRID, *, steps=50, config=None):
                                 failures.append({**condition, "error_type": type(exc).__name__, "message": str(exc)})
     deltas = [row["paired_cost_delta"] for row in rows]
     wins = sum(row["hybrid_lower_cost"] for row in rows)
+    common_hybrid = [row["hybrid"]["common_lqr_cost_q1_r0_1"] for row in rows]
+    common_lqr = [row["lqr"]["common_lqr_cost_q1_r0_1"] for row in rows]
+    common_deltas = [a - b for a, b in zip(common_hybrid, common_lqr)]
     summary = {
         "condition_count": len(rows),
         "failure_count": len(failures),
@@ -71,6 +74,10 @@ def run_sweep(grid=DEFAULT_GRID, *, steps=50, config=None):
         "maximum_paired_cost_delta": max(deltas) if deltas else None,
         "mean_hybrid_cost": mean(row["hybrid"]["cumulative_cost"] for row in rows) if rows else None,
         "mean_lqr_cost": mean(row["lqr"]["cumulative_cost"] for row in rows) if rows else None,
+        "common_cost_definition": "sum(x_t^2 + 0.1*u_t^2), using each controller's actually applied action",
+        "mean_hybrid_common_lqr_cost": mean(common_hybrid) if common_hybrid else None,
+        "mean_lqr_common_lqr_cost": mean(common_lqr) if common_lqr else None,
+        "mean_paired_common_lqr_cost_delta_hybrid_minus_lqr": mean(common_deltas) if common_deltas else None,
     }
     return {
         "protocol": {
