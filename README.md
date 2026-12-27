@@ -17,3 +17,8 @@ The 576-condition sweep completed without numerical failures. The fixed residual
 ## Limitations
 
 The residual is fixed and hand-designed, not a trained RL policy. The saturated unconstrained LQR rollout is not a constrained-optimal solution. This is a synthetic scalar finite-horizon comparison, not a stability proof, physical robot model or hardware validation.
+
+
+## Shared external cost metric
+
+The sweep also reports J_common = sum(x_t^2 + 0.1*u_t^2) on the same 576 conditions. Mean hybrid common cost was 1.72742; mean LQR common cost was 1.70367; paired difference was +0.02375 (positive favors LQR). The formula is shared with the companion residual-RL study, but the plant/condition grids and action limits differ; this is not a direct head-to-head comparison. [CI run 52159719208](https://github.com/Hafiz-IIT/hybrid-lqr-rl-control/actions/runs/52159719208).
