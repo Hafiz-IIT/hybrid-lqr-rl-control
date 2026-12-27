@@ -125,6 +125,9 @@ def compare_hybrid_to_lqr(
             "terminal_absolute_error": abs(states[-1]),
             "peak_absolute_state": max(abs(x) for x in states),
             "saturation_fraction": saturated / len(actions) if actions else 0.0,
+            "common_lqr_cost_q1_r0_1": sum(
+                x * x + 0.1 * u * u for x, u in zip(states[:-1], actions)
+            ),
         }
 
     return {"hybrid": metrics(hybrid), "lqr": metrics(lqr)}
